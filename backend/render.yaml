@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: careercompass-backend
+    env: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: node src/index.js
+    rootDir: backend
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: careercompass
+      - key: JWT_SECRET
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
+      - key: RAPIDAPI_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://your-netlify-site.netlify.app
+      - key: AI_SERVICE_URL
+        value: https://careercompass-ai.onrender.com

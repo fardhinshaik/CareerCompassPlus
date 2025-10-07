@@ -1,0 +1,43 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+  backend:
+    build: ./backend
+    environment:
+      - PORT=8080
+      - MONGODB_URI=mongodb://mongo:27017
+      - MONGODB_DB=careercompass
+      - JWT_SECRET=local_secret
+      - SERPAPI_KEY=${SERPAPI_KEY}
+      - RAPIDAPI_KEY=${RAPIDAPI_KEY}
+      - CORS_ORIGIN=http://localhost:5173
+      - AI_SERVICE_URL=http://ai:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongo
+      - ai
+  ai:
+    build: ./ai-service
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017
+      - MONGODB_DB=careercompass
+      - CORS_ORIGIN=http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+volumes:
+  mongo-data:
+
